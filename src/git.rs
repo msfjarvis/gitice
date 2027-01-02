@@ -1,6 +1,6 @@
 use crate::model::PersistableRepo;
 use anyhow::Context;
-use gix::{remote::Direction, Repository, ThreadSafeRepository};
+use gix::{config::AsBStr, remote::Direction, Repository, ThreadSafeRepository};
 use std::{
     collections::HashMap,
     fs,
@@ -89,13 +89,13 @@ pub fn thaw_repos(dir: &str, lockfile: &str) -> anyhow::Result<()> {
         tracing::info!("Cloning {name} from {}", &repo.remote_url);
 
         let (mut prepare_checkout, _) = prepare_clone
-            .fetch_then_checkout(gix::progress::Discard, &gix::interrupt::IS_INTERRUPTED)
+            .fetch_then_checkout(gix::progress::Discard, &gix::interrupt::is_triggered)
             .context("Failed to clone repository")?;
 
         tracing::info!("Checking out main worktree...");
 
         prepare_checkout
-            .main_worktree(gix::progress::Discard, &gix::interrupt::IS_INTERRUPTED)
+            .main_worktree(gix::progress::Discard, &gix::interrupt::is_triggered)
             .context("Failed to checkout main worktree")?;
 
         tracing::info!("Thawed {name} successfully.");
